@@ -342,6 +342,108 @@ def create_app(test_config=None):
             return redirect(url_for("vendas"))
         return render_template("importar.html")
 
+    # ---------------- venda por voz ----------------
+    def registrar_por_voz(dados, origem="voz"):
+        vendas = []
+        comp = dados["data_venda"].strftime("%Y-%m")
+        for it in dados["itens"]:
+            for _ in range(it["quantidade"]):
+                v = Venda(cliente=dados.get("cliente"), canal=dados.get("canal"),
+                          contato=dados.get("contato"), data_venda=dados["data_venda"],
+                          data_entrega=dados.get("data_entrega"), perfume=it["perfume"],
+                          volume=it["volume"], embalagem=dados.get("embalagem"),
+                          valor=it["valor"], status=dados["status"], competencia=comp)
+                db.session.add(v)
+                vendas.append(v)
+        db.session.commit()
+        return vendas
+
+    def processar_audio(arquivo):
+        import tempfile, voz
+        voz.set_vocabulario([p.nome for p in Perfume.query.filter_by(ativo=True)],
+                            [c.nome for c in Canal.query.filter_by(ativo=True)])
+        suf = os.path.splitext(arquivo.filename or "")[1] or ".webm"
+        with tempfile.NamedTemporaryFile(suffix=suf, delete=False, dir=os.path.join(BASE, "data")) as tmp:
+            arquivo.save(tmp.name)
+        try:
+            texto = voz.transcrever(tmp.name)
+        finally:
+            os.unlink(tmp.name)
+        return texto
+
+    def interpretar_texto(texto):
+        import voz
+        return voz.interpretar(texto, Perfume.query.filter_by(ativo=True).all(),
+                               Canal.query.filter_by(ativo=True).all(), precos_padrao())
+
+    def resultado_voz(texto, auto=True):
+        dados = interpretar_texto(texto)
+        criadas = []
+        if auto and not dados["faltando"]:
+            criadas = registrar_por_voz(dados)
+            saldo = S.estoque()
+            principal = Local.query.filter_by(principal=True).first()
+            for v in criadas:
+                v.saldo = saldo.get((v.perfume_id, v.volume, S.local_da_venda(v, principal)), 0)
+        return dados, criadas
+
+    @app.route("/vendas/voz", methods=["GET", "POST"])
+    @login_required
+    def venda_voz():
+        if request.method == "GET":
+            return render_template("voz.html")
+        try:
+            if request.files.get("audio"):
+                texto = processar_audio(request.files["audio"])
+            else:
+                texto = request.form.get("texto", "").strip()
+            if not texto:
+                return render_template("voz_resultado.html", erro="Não entendi nada no áudio. Tente de novo falando mais perto.")
+            dados, criadas = resultado_voz(texto, auto=request.form.get("auto", "1") == "1")
+        except Exception as e:  # noqa
+            app.logger.exception("voz")
+            return render_template("voz_resultado.html", erro=f"Falha ao processar: {e}")
+        return render_template("voz_resultado.html", d=dados, criadas=criadas,
+                               perfumes=Perfume.query.filter_by(ativo=True).order_by(Perfume.nome).all(),
+                               canais=Canal.query.filter_by(ativo=True).order_by(Canal.nome).all())
+
+    @app.post("/vendas/voz/confirmar")
+    @login_required
+    def venda_voz_confirmar():
+        f = request.form
+        n = 0
+        for i in range(int(f.get("n", 0))):
+            if not f.get(f"perfume_{i}"):
+                continue
+            v = Venda(cliente=f.get("cliente") or None,
+                      canal_id=int(f["canal_id"]) if f.get("canal_id") else None,
+                      contato=f.get("contato") or None,
+                      data_venda=date.fromisoformat(f["data_venda"]),
+                      data_entrega=date.fromisoformat(f["data_entrega"]) if f.get("data_entrega") else None,
+                      perfume_id=int(f[f"perfume_{i}"]), volume=f[f"volume_{i}"],
+                      embalagem=f.get("embalagem") or None,
+                      valor=float(f[f"valor_{i}"].replace(",", ".") or 0), status=f.get("status"),
+                      competencia=f["data_venda"][:7])
+            db.session.add(v)
+            n += 1
+        db.session.commit()
+        flash(f"{n} venda(s) registrada(s) por voz.", "success")
+        return redirect(url_for("vendas"))
+
+    @app.post("/api/voz")
+    def api_voz():
+        """Integração (bot Telegram/WhatsApp): header X-Token, campo 'audio' ou 'texto'."""
+        tok = os.environ.get("API_TOKEN")
+        if not tok or request.headers.get("X-Token") != tok:
+            abort(401)
+        texto = processar_audio(request.files["audio"]) if request.files.get("audio") else request.form.get("texto", "")
+        dados, criadas = resultado_voz(texto)
+        return {"texto": texto, "faltando": dados["faltando"],
+                "vendas": [{"id": v.id, "perfume": v.perfume.nome, "volume": v.volume,
+                            "valor": v.valor, "canal": v.canal.nome if v.canal else None,
+                            "cliente": v.cliente, "status": v.status, "estoque_restante": v.saldo}
+                           for v in criadas]}
+
     @app.route("/health")
     def health():
         return {"ok": True}

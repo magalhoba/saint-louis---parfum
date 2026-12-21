@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Venda por voz{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<div class="card p-3 mx-auto" style="max-width:760px">
+{% if erro %}<div class="alert alert-danger">{{erro}}</div>{% else %}
+<p class="mb-2"><small class="text-muted">Entendi:</small><br><b>“{{d.texto}}”</b></p>
+{% if criadas %}<div class="alert alert-success">✅ {{criadas|length}} venda(s) registrada(s) automaticamente.</div>
+<table class="table table-sm"><tr><th>#</th><th>Perfume</th><th>Vol.</th><th>Valor</th><th>Canal</th><th>Cliente</th><th>Situação</th><th>Estoque</th><th></th></tr>
+{% for v in criadas %}<tr><td>{{v.id}}</td><td>{{v.perfume.nome}}</td><td>{{v.volume}}</td><td>{{v.valor|brl}}</td><td>{{v.canal.nome if v.canal else ''}}</td><td>{{v.cliente or ''}}</td><td>{{v.status}}</td>
+<td class="{{'neg' if v.saldo<0 else ('low' if v.saldo<=2 else '')}}">{{v.saldo}}</td><td><a href="/vendas/{{v.id}}"><i class="bi bi-pencil"></i></a>
+<form method="post" action="/vendas/{{v.id}}/excluir" class="d-inline" onsubmit="return confirm('Desfazer?')"><button class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-arrow-counterclockwise"></i></button></form></td></tr>{% endfor %}</table>
+{% for it in d.itens if it.volume_assumido or it.valor_assumido %}<div class="small text-warning">⚠️ {{it.perfume.nome}}: {{'volume 30mL assumido' if it.volume_assumido}} {{'· preço padrão usado' if it.valor_assumido}}</div>{% endfor %}
+{% else %}<div class="alert alert-warning">Confira antes de salvar{% if d.faltando %} — não identifiquei: <b>{{d.faltando|join(', ')}}</b>{% endif %}.</div>
+<form method="post" action="/vendas/voz/confirmar" class="row g-2"><input type="hidden" name="n" value="{{[d.itens|length,1]|max}}">
+<div class="col-md-6"><label class="form-label">Cliente</label><input name="cliente" class="form-control" value="{{d.cliente or ''}}"></div>
+<div class="col-md-6"><label class="form-label">Realização da venda</label><select name="canal_id" class="form-select"><option value="">—</option>{% for c in canais %}<option value="{{c.id}}" {{'selected' if d.canal and d.canal.id==c.id}}>{{c.nome}}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label">Data venda</label><input type="date" name="data_venda" class="form-control" value="{{d.data_venda}}"></div>
+<div class="col-md-3"><label class="form-label">Entrega</label><input type="date" name="data_entrega" class="form-control" value="{{d.data_entrega or ''}}"></div>
+<div class="col-md-3"><label class="form-label">Situação</label><select name="status" class="form-select">{% for s in STATUS %}<option {{'selected' if d.status==s}}>{{s}}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label">Embalagem</label><select name="embalagem" class="form-select"><option value="">—</option>{% for x in EMBALAGENS %}<option {{'selected' if d.embalagem==x}}>{{x}}</option>{% endfor %}</select></div>
+<input type="hidden" name="contato" value="{{d.contato or ''}}">
+{% for it in (d.itens or [None]) %}{% set i=loop.index0 %}<div class="col-md-6"><select name="perfume_{{i}}" class="form-select"><option value="">— perfume —</option>{% for p in perfumes %}<option value="{{p.id}}" {{'selected' if it and it.perfume.id==p.id}}>{{p.nome}}</option>{% endfor %}</select></div>
+<div class="col-md-3"><select name="volume_{{i}}" class="form-select">{% for x in VOLUMES %}<option {{'selected' if it and it.volume==x}}>{{x}}</option>{% endfor %}</select></div>
+<div class="col-md-3"><input name="valor_{{i}}" class="form-control" value="{{'%.2f'%it.valor if it else ''}}" placeholder="valor"></div>{% endfor %}
+<div class="col-12"><button class="btn btn-primary">Salvar venda</button></div></form>{% endif %}{% endif %}
+<a href="/vendas/voz" class="btn btn-danger mt-3"><i class="bi bi-mic-fill"></i> Nova venda por voz</a></div>{% endblock %}

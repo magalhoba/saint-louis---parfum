@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Venda por voz{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<div class="card p-4 mx-auto text-center" style="max-width:560px"><h4>🎤 Venda por voz</h4>
+<p class="text-muted small mb-3">Fale algo como:<br><i>"Vendi um Sauvage de 30 ml pra Maria, no laboratório, 35 reais, pago no pix"</i><br><i>"Dois perfumes pro setor da UTI: um Asad 50 e um 212 de 30, ainda não pagou"</i></p>
+<button id="rec" class="btn btn-danger btn-lg rounded-circle mb-2" style="width:110px;height:110px;font-size:2.5rem"><i class="bi bi-mic-fill"></i></button>
+<div id="st" class="mb-3 fw-semibold">Toque para gravar</div>
+<form id="fa" method="post" enctype="multipart/form-data">
+<label class="btn btn-outline-secondary w-100 mb-2"><i class="bi bi-upload"></i> Enviar/gravar áudio do celular
+<input type="file" name="audio" accept="audio/*" capture hidden onchange="envia(this.form)"></label>
+<div class="form-check text-start mb-2"><input class="form-check-input" type="checkbox" id="auto" checked><label class="form-check-label small" for="auto">Registrar automaticamente quando estiver tudo certo</label></div>
+<input type="hidden" name="auto" id="autoh" value="1"></form>
+<details class="text-start"><summary class="small">ou digitar</summary><form method="post" class="mt-2"><textarea name="texto" class="form-control mb-2" rows="2"></textarea><button class="btn btn-sm btn-secondary">Interpretar</button></form></details>
+</div>{% endblock %}{% block js %}<script>
+const b=document.getElementById('rec'),st=document.getElementById('st'),fa=document.getElementById('fa');let mr,ch=[];
+document.getElementById('auto').onchange=e=>document.getElementById('autoh').value=e.target.checked?'1':'0';
+function envia(f,blob){st.innerHTML='<span class="spinner-border spinner-border-sm"></span> Entendendo o áudio…';b.disabled=true;
+ if(blob){const fd=new FormData(f);fd.set('audio',blob,'gravacao.webm');fetch('',{method:'POST',body:fd}).then(r=>r.text()).then(h=>{document.open();document.write(h);document.close()})}else f.submit()}
+b.onclick=async()=>{if(!navigator.mediaDevices||!window.isSecureContext){st.innerHTML='Gravação direta exige HTTPS — use o botão <b>Enviar/gravar áudio</b> abaixo.';return}
+ if(mr&&mr.state==='recording'){mr.stop();return}
+ const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);ch=[];
+ mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());b.classList.replace('btn-dark','btn-danger');envia(fa,new Blob(ch,{type:mr.mimeType}))};
+ mr.start();b.classList.replace('btn-danger','btn-dark');st.textContent='🔴 Gravando… toque de novo para parar'}
+</script>{% endblock %}

@@ -8,4 +8,4 @@
 <div class="row g-3"><div class="col-md-4"><div class="card p-3"><h6>🏆 Perfumes mais vendidos</h6><table class="table table-sm mb-0">{% for n,q in top %}<tr><td>{{loop.index}}º {{n}}</td><td class="text-end">{{q}}</td></tr>{% endfor %}</table></div></div>
 <div class="col-md-4"><div class="card p-3"><h6>📊 Canais</h6><table class="table table-sm mb-0">{% for n,q,v in canais %}<tr><td>{{n}}</td><td class="text-end">{{q}}</td><td class="text-end">{{v|brl}}</td></tr>{% endfor %}</table></div></div>
 <div class="col-md-4"><div class="card p-3"><h6>⚠️ Estoque baixo</h6><table class="table table-sm mb-0">{% for n,l,v,s in baixo %}<tr><td>{{n}}</td><td>{{l}} {{v}}</td><td class="text-end {{'neg' if s<0 else 'low'}}">{{s}}</td></tr>{% else %}<tr><td>Nada crítico</td></tr>{% endfor %}</table></div></div></div>
-<a href="/vendas/nova" class="btn btn-primary btn-lg position-fixed bottom-0 end-0 m-4 rounded-circle"><i class="bi bi-plus"></i></a>{% endblock %}
+<a href="/vendas/voz" class="btn btn-danger btn-lg position-fixed bottom-0 end-0 m-4 rounded-circle" title="Venda por voz"><i class="bi bi-mic-fill"></i></a>{% endblock %}
