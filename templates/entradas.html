@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Inventário{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<h4>📋 Inventário — entradas/ajustes</h4><div class="card p-3 mb-3"><form method="post" class="row g-2 align-items-end">
+<div class="col-md-2"><label class="form-label">Data</label><input type="date" name="data" class="form-control" value="{{hoje}}"></div>
+<div class="col-md-3"><label class="form-label">Perfume</label><select name="perfume_id" class="form-select" required>{% for p in perfumes %}<option value="{{p.id}}">{{p.nome}}</option>{% endfor %}</select></div>
+<div class="col-md-1"><label class="form-label">Vol.</label><select name="volume" class="form-select">{% for x in VOLUMES %}<option>{{x}}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label">Local</label><select name="local_id" class="form-select">{% for l in locais %}<option value="{{l.id}}" {{'selected' if l.principal}}>{{l.nome}}</option>{% endfor %}</select></div>
+<div class="col-md-1"><label class="form-label">Qtd</label><input type="number" name="quantidade" class="form-control" required title="negativo = baixa/ajuste"></div>
+<div class="col-md-2"><label class="form-label">Obs</label><input name="obs" class="form-control" placeholder="produção, transferência…"></div>
+<div class="col-md-1"><button class="btn btn-primary w-100">Lançar</button></div></form><small class="text-muted">Use quantidade negativa para baixa/ajuste. Transferência = −N na origem e +N no destino.</small></div>
+<div class="card"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Data</th><th>Perfume</th><th>Vol.</th><th>Local</th><th class="text-end">Qtd</th><th>Obs</th><th></th></tr></thead><tbody>
+{% for e in itens %}<tr><td>{{e.data|data}}</td><td>{{e.perfume.nome}}</td><td>{{e.volume}}</td><td>{{e.local.nome}}</td><td class="text-end">{{e.quantidade}}</td><td>{{e.obs or ''}}</td>
+<td><form method="post" action="/estoque/entradas/{{e.id}}/excluir" onsubmit="return confirm('Excluir?')"><button class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button></form></td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

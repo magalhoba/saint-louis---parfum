@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Financeiro{% endblock %}{% block body %}
+<h4>💰 Balanço financeiro</h4><div class="row g-3 mb-3">
+<div class="col-6 col-md-3"><div class="card p-3"><small>Total vendido</small><div class="kpi">{{b.total|brl}}</div></div></div>
+<div class="col-6 col-md-3"><div class="card p-3"><small>Total recebido</small><div class="kpi text-success">{{b.recebido|brl}}</div></div></div>
+<div class="col-6 col-md-3"><div class="card p-3"><small>A receber</small><div class="kpi text-danger">{{b.a_receber|brl}}</div></div></div>
+<div class="col-6 col-md-3"><div class="card p-3"><small>Lucro estimado</small><div class="kpi text-primary">{{lucro.lucro|brl}}</div><small>custo {{lucro.custo|brl}}</small></div></div></div>
+<div class="row g-3"><div class="col-lg-7"><div class="card p-3"><h6>Comissões por canal</h6><div class="table-responsive"><table class="table table-sm"><tr><th>Realização</th><th class="text-end">Qtd</th><th class="text-end">Total</th><th class="text-end">%</th><th class="text-end">Comissão</th></tr>
+{% for c in comissoes %}<tr><td>{{c.canal}}</td><td class="text-end">{{c.qtd}}</td><td class="text-end">{{c.total|brl}}</td><td class="text-end">{{c.pct|pct}}</td><td class="text-end">{{c.comissao|brl}}</td></tr>{% endfor %}
+<tr class="fw-bold"><td>Total</td><td></td><td class="text-end">{{comissoes|sum(attribute='total')|brl}}</td><td></td><td class="text-end">{{comissoes|sum(attribute='comissao')|brl}}</td></tr></table></div></div></div>
+<div class="col-lg-5"><div class="card p-3 mb-3"><h6>Faixas de comissão (por qtd de vendas do canal no mês)</h6><form method="post" action="/comissoes/faixas"><table class="table table-sm"><tr><th>Até (qtd)</th><th>%</th></tr>
+{% for f in faixas %}<tr><td><input name="ate_{{f.id}}" class="form-control form-control-sm" value="{{f.ate_qtd or ''}}" placeholder="acima"></td><td><input name="pct_{{f.id}}" class="form-control form-control-sm" value="{{'%g'%(f.percentual*100)}}"></td></tr>{% endfor %}</table><button class="btn btn-sm btn-secondary">Salvar faixas</button></form></div>
+<div class="card p-3"><h6>Por mês</h6><table class="table table-sm"><tr><th>Mês</th><th class="text-end">Vendido</th><th class="text-end">Recebido</th><th class="text-end">A receber</th></tr>
+{% for m,x in meses %}<tr><td>{{m[5:]}}/{{m[:4]}}</td><td class="text-end">{{x.total|brl}}</td><td class="text-end">{{x.recebido|brl}}</td><td class="text-end">{{x.a_receber|brl}}</td></tr>{% endfor %}</table></div></div></div>{% endblock %}

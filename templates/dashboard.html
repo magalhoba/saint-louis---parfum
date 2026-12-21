@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Painel{% endblock %}{% block body %}{% if b.sem_situacao %}<div class="alert alert-warning py-2">⚠️ {{b.sem_situacao}} venda(s) sem situação de pagamento — não entram em recebido nem a receber.</div>{% endif %}
+<div class="row g-3 mb-3">
+<div class="col-6 col-lg"><div class="card p-3"><small>Total vendido</small><div class="kpi">{{b.total|brl}}</div><small>{{b.qtd}} vendas</small></div></div>
+<div class="col-6 col-lg"><div class="card p-3"><small>Recebido</small><div class="kpi text-success">{{b.recebido|brl}}</div></div></div>
+<div class="col-6 col-lg"><div class="card p-3"><small>A receber</small><div class="kpi text-danger">{{b.a_receber|brl}}</div><small>{{pendentes}} pendentes{% if b.sem_situacao %} · <a href="/vendas">{{b.sem_situacao}} sem situação</a>{% endif %}</small></div></div>
+<div class="col-6 col-lg"><div class="card p-3"><small>Custo estimado</small><div class="kpi">{{lucro.custo|brl}}</div></div></div>
+<div class="col-12 col-lg"><div class="card p-3"><small>Lucro estimado</small><div class="kpi text-primary">{{lucro.lucro|brl}}</div></div></div></div>
+<div class="row g-3"><div class="col-md-4"><div class="card p-3"><h6>🏆 Perfumes mais vendidos</h6><table class="table table-sm mb-0">{% for n,q in top %}<tr><td>{{loop.index}}º {{n}}</td><td class="text-end">{{q}}</td></tr>{% endfor %}</table></div></div>
+<div class="col-md-4"><div class="card p-3"><h6>📊 Canais</h6><table class="table table-sm mb-0">{% for n,q,v in canais %}<tr><td>{{n}}</td><td class="text-end">{{q}}</td><td class="text-end">{{v|brl}}</td></tr>{% endfor %}</table></div></div>
+<div class="col-md-4"><div class="card p-3"><h6>⚠️ Estoque baixo</h6><table class="table table-sm mb-0">{% for n,l,v,s in baixo %}<tr><td>{{n}}</td><td>{{l}} {{v}}</td><td class="text-end {{'neg' if s<0 else 'low'}}">{{s}}</td></tr>{% else %}<tr><td>Nada crítico</td></tr>{% endfor %}</table></div></div></div>
+<a href="/vendas/nova" class="btn btn-primary btn-lg position-fixed bottom-0 end-0 m-4 rounded-circle"><i class="bi bi-plus"></i></a>{% endblock %}

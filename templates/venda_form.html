@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Venda{% endblock %}{% block body %}
+<div class="card p-3" style="max-width:760px"><h5>{{'Editar venda #%d'%v.id if v.id else 'Nova venda'}}</h5><form method="post" class="row g-2">
+<div class="col-md-6"><label class="form-label">Cliente</label><input name="cliente" class="form-control" value="{{v.cliente or ''}}"></div>
+<div class="col-md-6"><label class="form-label">Realização da venda</label><select name="canal_id" class="form-select"><option value="">—</option>{% for c in canais %}<option value="{{c.id}}" {{'selected' if v.canal_id==c.id}}>{{c.nome}}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Contato</label><input name="contato" class="form-control" value="{{v.contato or ''}}"></div>
+<div class="col-md-4"><label class="form-label">Data da venda</label><input type="date" name="data_venda" class="form-control" value="{{v.data_venda or ''}}"></div>
+<div class="col-md-4"><label class="form-label">Data da entrega</label><input type="date" name="data_entrega" class="form-control" value="{{v.data_entrega or ''}}"></div>
+<div class="col-md-6"><label class="form-label">Perfume *</label><select name="perfume_id" class="form-select" required><option value="">—</option>{% for p in perfumes %}<option value="{{p.id}}" {{'selected' if v.perfume_id==p.id}}>{{p.nome}}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label">Volume *</label><select name="volume" id="vol" class="form-select" required>{% for x in VOLUMES %}<option {{'selected' if (v.volume or '30mL')==x}}>{{x}}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label">Embalagem</label><select name="embalagem" class="form-select"><option value="">—</option>{% for x in EMBALAGENS %}<option {{'selected' if v.embalagem==x}}>{{x}}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Valor (R$) *</label><input name="valor" id="valor" class="form-control" required value="{{'%.2f'%v.valor if v.valor else ''}}"></div>
+<div class="col-md-4"><label class="form-label">Situação</label><select name="status" class="form-select">{% for s in STATUS %}<option {{'selected' if v.status==s}}>{{s}}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Competência (mês)</label><input type="month" name="competencia" class="form-control" value="{{v.competencia or ''}}"><small class="text-muted">vazio = mês da venda</small></div>
+<div class="col-12"><button class="btn btn-primary">Salvar</button> <a href="/vendas" class="btn btn-link">Cancelar</a></div></form></div>{% endblock %}
+{% block js %}<script>const P={{precos|tojson}};const vol=document.getElementById('vol'),val=document.getElementById('valor');
+function f(){if(!val.value&&P[vol.value])val.value=P[vol.value].toFixed(2)}vol.onchange=()=>{val.value='';f()};f();</script>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Vendas{% endblock %}{% block body %}
+<div class="d-flex flex-wrap gap-2 mb-2 align-items-center"><h4 class="me-auto mb-0">Vendas</h4>
+<form class="d-flex gap-1" method="get"><input type="hidden" name="comp" value="{{comp_atual}}"><input name="q" value="{{request.args.q or ''}}" class="form-control form-control-sm" placeholder="Cliente/perfume">
+<select name="canal" class="form-select form-select-sm"><option value="">Canal</option>{% for c in canais %}<option value="{{c.id}}" {{'selected' if request.args.canal==c.id|string}}>{{c.nome}}</option>{% endfor %}</select>
+<select name="status" class="form-select form-select-sm"><option value="">Situação</option>{% for s in STATUS %}<option {{'selected' if request.args.status==s}}>{{s}}</option>{% endfor %}</select><button class="btn btn-sm btn-secondary">Filtrar</button></form>
+<a class="btn btn-sm btn-outline-secondary" href="/vendas.csv?comp={{comp_atual}}">CSV</a><a class="btn btn-sm btn-primary" href="/vendas/nova">+ Nova venda</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0"><thead><tr><th>#</th><th>Cliente</th><th>Realização</th><th>Venda</th><th>Entrega</th><th>Perfume</th><th>Vol.</th><th>Embalagem</th><th class="text-end">Valor</th><th>Situação</th><th></th></tr></thead><tbody>
+{% for v in itens %}<tr><td>{{v.id}}</td><td>{{v.cliente or ''}}</td><td>{{v.canal.nome if v.canal else ''}}</td><td>{{v.data_venda|data}}</td><td>{{v.data_entrega|data}}</td><td>{{v.perfume.nome}}</td><td>{{v.volume}}</td><td>{{v.embalagem or ''}}</td><td class="text-end">{{v.valor|brl}}</td>
+<td><form method="post" action="/vendas/{{v.id}}/pagar" class="d-inline"><button class="badge border-0 {{'bg-success' if v.status=='Pago' else 'bg-warning text-dark'}}">{{v.status or '—'}}</button></form></td>
+<td><a href="/vendas/{{v.id}}" class="btn btn-sm btn-link p-0"><i class="bi bi-pencil"></i></a> <form method="post" action="/vendas/{{v.id}}/excluir" class="d-inline" onsubmit="return confirm('Excluir venda?')"><button class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button></form></td></tr>{% endfor %}
+</tbody><tfoot><tr><th colspan="8">{{itens|length}} vendas</th><th class="text-end">{{total|brl}}</th><th colspan="2"></th></tr></tfoot></table></div></div>{% endblock %}

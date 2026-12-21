@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Importar{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<div class="card p-3" style="max-width:600px"><h5>Importar planilha de vendas (.xlsx)</h5><p class="text-muted small">Baixe a planilha do Google (Arquivo → Download → .xlsx). Cada aba com nome "Mês AAAA" vira uma competência.</p>
+<form method="post" enctype="multipart/form-data"><input type="file" name="arquivo" accept=".xlsx" class="form-control mb-2" required>
+<div class="form-check mb-2"><input type="checkbox" name="substituir" class="form-check-input" id="s"><label for="s" class="form-check-label">Apagar vendas existentes antes (evita duplicar)</label></div><button class="btn btn-primary">Importar</button></form></div>{% endblock %}

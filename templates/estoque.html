@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Estoque{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<h4>📦 Estoque atual <small class="text-muted fs-6">inventário − vendas</small></h4><div class="card"><div class="table-responsive"><table class="table table-sm table-striped mb-0">
+<thead><tr><th rowspan="2">Perfume</th>{% for l in colunas|map(attribute=0)|unique %}<th colspan="2" class="text-center">{{l.nome}}</th>{% endfor %}</tr>
+<tr>{% for l,v in colunas %}<th class="text-end">{{v}}</th>{% endfor %}</tr></thead><tbody>
+{% for r in linhas %}<tr><td>{{r.perfume.nome}}</td>{% for s in r.saldos %}<td class="text-end {{'neg' if s<0 else ('low' if s<=2 else '')}}">{{s}}</td>{% endfor %}</tr>{% endfor %}
+<tr class="fw-bold"><td>Total</td>{% for i in range(colunas|length) %}<td class="text-end">{{linhas|sum(attribute='saldos.'~i)}}</td>{% endfor %}</tr></tbody></table></div></div>{% endblock %}

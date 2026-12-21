@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Canais{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<div class="row g-3"><div class="col-lg-8"><h4>Canais (realização da venda)</h4><div class="card"><table class="table table-sm mb-0"><tr><th>Nome</th><th>Baixa estoque de</th><th>Ativo</th><th></th></tr>
+{% for c in itens+[None] %}<tr><form method="post"><input type="hidden" name="id" value="{{c.id if c else ''}}"><td><input name="nome" class="form-control form-control-sm" value="{{c.nome if c else ''}}" placeholder="novo canal" required></td>
+<td><select name="local_id" class="form-select form-select-sm"><option value="">Principal (padrão)</option>{% for l in locais if not l.principal %}<option value="{{l.id}}" {{'selected' if c and c.local_id==l.id}}>{{l.nome}}</option>{% endfor %}</select></td>
+<td><input type="checkbox" name="ativo" class="form-check-input" {{'checked' if not c or c.ativo}}></td><td><button class="btn btn-sm btn-primary">{{'Salvar' if c else 'Adicionar'}}</button></td></form></tr>{% endfor %}</table></div></div>
+<div class="col-lg-4"><h4>Locais de estoque</h4><div class="card p-3"><ul>{% for l in locais %}<li>{{l.nome}}{% if l.principal %} <span class="badge bg-secondary">principal</span>{% endif %}</li>{% endfor %}</ul>
+<form method="post" action="/locais" class="d-flex gap-1"><input name="nome" class="form-control form-control-sm" placeholder="novo local"><button class="btn btn-sm btn-primary">+</button></form></div></div></div>{% endblock %}

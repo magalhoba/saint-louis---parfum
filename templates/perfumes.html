@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Perfumes{% endblock %}{% block filtro %}{% endblock %}{% block body %}
+<h4>Perfumes</h4><div class="card"><div class="table-responsive"><table class="table table-sm mb-0"><tr><th>Nome</th><th>Cat.</th><th>SKU 30</th><th>SKU 50</th><th>Essência (ref.)</th><th>mL</th><th>Preço essência</th><th>Ativo</th><th></th></tr>
+{% for p in itens+[None] %}<tr><form method="post"><input type="hidden" name="id" value="{{p.id if p else ''}}">
+<td><input name="nome" class="form-control form-control-sm" value="{{p.nome if p else ''}}" placeholder="novo perfume" {{'required' if p}}></td>
+<td><select name="catalogo" class="form-select form-select-sm"><option value=""></option><option {{'selected' if p and p.catalogo=='F'}}>F</option><option {{'selected' if p and p.catalogo=='M'}}>M</option></select></td>
+<td><input name="sku_30" class="form-control form-control-sm" value="{{p.sku_30 or '' if p else ''}}"></td><td><input name="sku_50" class="form-control form-control-sm" value="{{p.sku_50 or '' if p else ''}}"></td>
+<td><input name="essencia_ref" class="form-control form-control-sm" value="{{p.essencia_ref or '' if p else ''}}"></td><td><input name="essencia_qtd_ml" class="form-control form-control-sm" style="width:70px" value="{{'%g'%p.essencia_qtd_ml if p and p.essencia_qtd_ml else 60}}"></td>
+<td><input name="essencia_preco" class="form-control form-control-sm" style="width:90px" value="{{'%.2f'%p.essencia_preco if p and p.essencia_preco else ''}}"></td>
+<td><input type="checkbox" name="ativo" class="form-check-input" {{'checked' if not p or p.ativo}}></td><td><button class="btn btn-sm btn-primary">{{'Salvar' if p else 'Adicionar'}}</button></td></form></tr>{% endfor %}</table></div></div>{% endblock %}

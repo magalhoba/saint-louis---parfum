@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Rankings{% endblock %}{% block body %}
+<div class="row g-3"><div class="col-md-6"><div class="card p-3"><h5>🏆 Ranking dos perfumes</h5><table class="table table-sm"><tr><th>#</th><th>Perfume</th><th class="text-end">Vendas</th></tr>
+{% for n,q in perfumes %}<tr><td>{{loop.index}}º</td><td>{{n}}</td><td class="text-end">{{q}}</td></tr>{% endfor %}</table></div></div>
+<div class="col-md-6"><div class="card p-3"><h5>📊 Ranking de vendas (canais)</h5><table class="table table-sm"><tr><th>#</th><th>Realização</th><th class="text-end">Qtd</th><th class="text-end">Valor</th></tr>
+{% for n,q,v in canais %}<tr><td>{{loop.index}}º</td><td>{{n}}</td><td class="text-end">{{q}}</td><td class="text-end">{{v|brl}}</td></tr>{% endfor %}</table></div></div></div>{% endblock %}
