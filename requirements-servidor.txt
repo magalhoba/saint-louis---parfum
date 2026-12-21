@@ -1,0 +1,5 @@
+-r requirements.txt
+waitress==3.0.2
+faster-whisper==1.2.1
+numpy==2.5.5
+pytest==9.2.0

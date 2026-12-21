@@ -1,6 +1,7 @@
 import csv
 import io
 import os
+import re
 from datetime import date
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for, flash,
@@ -18,12 +19,37 @@ def brl(v):
     return "R$ " + s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+TMP = "/tmp" if os.environ.get("VERCEL") else os.path.join(BASE, "data")
+
+
+def db_url():
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if not url:
+        return "sqlite:///" + os.path.join(TMP, "perfumaria.db")
+    for pre in ("postgres://", "postgresql://"):
+        if url.startswith(pre):
+            u = urlsplit("postgresql+pg8000://" + url[len(pre):])
+            q = [(k, v) for k, v in parse_qsl(u.query) if k not in ("sslmode", "channel_binding", "supa", "pgbouncer")]
+            return urlunsplit(u._replace(query=urlencode(q)))
+    return url
+
+
+def engine_opts():
+    o = {"pool_pre_ping": True}
+    if "pg8000" in db_url():
+        import ssl
+        o["connect_args"] = {"ssl_context": ssl.create_default_context()}
+        o["poolclass"] = __import__("sqlalchemy.pool", fromlist=["NullPool"]).NullPool
+    return o
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "troque-esta-chave"),
-        SQLALCHEMY_DATABASE_URI=os.environ.get(
-            "DATABASE_URL", "sqlite:///" + os.path.join(BASE, "data", "perfumaria.db")),
+        SQLALCHEMY_DATABASE_URI=db_url(),
+        SQLALCHEMY_ENGINE_OPTIONS=engine_opts(),
         APP_USER=os.environ.get("APP_USER", "admin"),
         APP_PASSWORD_HASH=os.environ.get("APP_PASSWORD_HASH") or generate_password_hash(
             os.environ.get("APP_PASSWORD", "admin123")),
@@ -332,7 +358,7 @@ def create_app(test_config=None):
             if not arq:
                 flash("Envie o arquivo .xlsx de vendas.", "danger")
             else:
-                path = os.path.join(BASE, "data", "upload_vendas.xlsx")
+                path = os.path.join(TMP, "upload_vendas.xlsx")
                 arq.save(path)
                 if request.form.get("substituir"):
                     Venda.query.delete()
@@ -363,7 +389,7 @@ def create_app(test_config=None):
         voz.set_vocabulario([p.nome for p in Perfume.query.filter_by(ativo=True)],
                             [c.nome for c in Canal.query.filter_by(ativo=True)])
         suf = os.path.splitext(arquivo.filename or "")[1] or ".webm"
-        with tempfile.NamedTemporaryFile(suffix=suf, delete=False, dir=os.path.join(BASE, "data")) as tmp:
+        with tempfile.NamedTemporaryFile(suffix=suf, delete=False, dir=TMP) as tmp:
             arquivo.save(tmp.name)
         try:
             texto = voz.transcrever(tmp.name)

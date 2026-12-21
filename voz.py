@@ -24,7 +24,27 @@ def _wav(path):
     return np.frombuffer(raw, np.float32)
 
 
+def _transcrever_api(path):
+    """Groq (grátis) ou OpenAI Whisper via API — usado na Vercel (sem modelo local)."""
+    import requests
+    if os.environ.get("GROQ_API_KEY"):
+        url, key, model = ("https://api.groq.com/openai/v1/audio/transcriptions",
+                           os.environ["GROQ_API_KEY"], "whisper-large-v3")
+    else:
+        url, key, model = ("https://api.openai.com/v1/audio/transcriptions",
+                           os.environ["OPENAI_API_KEY"], "whisper-1")
+    with open(path, "rb") as f:
+        r = requests.post(url, headers={"Authorization": f"Bearer {key}"},
+                          files={"file": (os.path.basename(path), f)},
+                          data={"model": model, "language": "pt", "prompt": _prompt()[:800]},
+                          timeout=60)
+    r.raise_for_status()
+    return r.json()["text"].strip()
+
+
 def transcrever(path):
+    if os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY"):
+        return _transcrever_api(path)
     global _model
     with _lock:
         if _model is None:
